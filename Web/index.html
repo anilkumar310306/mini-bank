@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Bank</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">₹</div>
+      <div>
+        <h1>Mini Bank</h1>
+        <p class="subtitle">Java + MySQL Banking Dashboard</p>
+      </div>
+    </div>
+    <span id="status-badge" class="badge badge-wait">Connecting...</span>
+  </header>
+
+  <main class="container">
+    <!-- Summary cards -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Customers</span>
+        <strong id="stat-customers">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Accounts</span>
+        <strong id="stat-accounts">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Bank Balance</span>
+        <strong id="stat-balance">₹0.00</strong>
+      </div>
+    </section>
+
+    <!-- Status / feedback banner -->
+    <div id="alert-box" class="alert hidden" role="status"></div>
+
+    <!-- Navigation tabs -->
+    <nav class="tabs" aria-label="Banking actions">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="customers">Customer &amp; Account</button>
+      <button class="tab-btn" data-tab="money">Deposit / Withdraw</button>
+      <button class="tab-btn" data-tab="transfer">Transfer</button>
+      <button class="tab-btn" data-tab="passbook">Passbook</button>
+    </nav>
+
+    <!-- Tab 1: Overview -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="card">
+        <h2>Quick Account Lookup</h2>
+        <form id="find-form" class="inline-form">
+          <input type="number" id="find-acc" placeholder="Account No (e.g. 1001)" required min="1" />
+          <button type="submit" class="btn btn-primary">Find Account</button>
+        </form>
+        <div id="find-result" class="lookup-result hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>All Accounts</h2>
+          <button id="refresh-btn" type="button" class="btn btn-ghost">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Account No</th>
+                <th>Customer</th>
+                <th>Balance</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-tbody">
+              <tr><td colspan="4" class="empty">No accounts yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Registered Customers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+              </tr>
+            </thead>
+            <tbody id="customers-tbody">
+              <tr><td colspan="4" class="empty">No customers yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: New Customer & Open Account -->
+    <section id="tab-customers" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>Register Customer</h2>
+          <form id="customer-form" class="stack-form">
+            <label>Full Name
+              <input type="text" id="cust-name" placeholder="e.g. Anil Kumar" required />
+            </label>
+            <label>Email
+              <input type="email" id="cust-email" placeholder="e.g. anil@example.com" required />
+            </label>
+            <label>Phone
+              <input type="text" id="cust-phone" placeholder="e.g. 9876543210" required />
+            </label>
+            <button type="submit" class="btn btn-primary">Create Customer</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Open Bank Account</h2>
+          <form id="account-form" class="stack-form">
+            <label>Select Customer
+              <select id="acc-customer" required>
+                <option value="">-- Choose a customer --</option>
+              </select>
+            </label>
+            <label>4-Digit PIN
+              <input type="password" id="acc-pin" maxlength="4" pattern="\d{4}" placeholder="e.g. 1234" required />
+            </label>
+            <label>Opening Balance (₹)
+              <input type="number" id="acc-balance" step="0.01" min="0" placeholder="e.g. 5000" required />
+            </label>
+            <button type="submit" class="btn btn-primary">Open Account</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Deposit / Withdraw -->
+    <section id="tab-money" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>Deposit Money</h2>
+          <form id="deposit-form" class="stack-form">
+            <label>Account Number
+              <input type="number" id="dep-acc" placeholder="e.g. 1001" required min="1" />
+            </label>
+            <label>Amount (₹)
+              <input type="number" id="dep-amount" step="0.01" min="0.01" placeholder="e.g. 1000" required />
+            </label>
+            <button type="submit" class="btn btn-success">Deposit</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Withdraw Money</h2>
+          <form id="withdraw-form" class="stack-form">
+            <label>Account Number
+              <input type="number" id="wd-acc" placeholder="e.g. 1001" required min="1" />
+            </label>
+            <label>Account PIN
+              <input type="password" id="wd-pin" maxlength="4" placeholder="Enter PIN" required />
+            </label>
+            <label>Amount (₹)
+              <input type="number" id="wd-amount" step="0.01" min="0.01" placeholder="e.g. 500" required />
+            </label>
+            <button type="submit" class="btn btn-danger">Withdraw</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Transfer -->
+    <section id="tab-transfer" class="tab-panel">
+      <div class="card narrow">
+        <h2>Transfer Between Accounts</h2>
+        <form id="transfer-form" class="stack-form">
+          <label>From Account Number
+            <input type="number" id="tr-from" placeholder="e.g. 1001" required min="1" />
+          </label>
+          <label>To Account Number
+            <input type="number" id="tr-to" placeholder="e.g. 1002" required min="1" />
+          </label>
+          <label>Sender PIN
+            <input type="password" id="tr-pin" maxlength="4" placeholder="Sender's 4-digit PIN" required />
+          </label>
+          <label>Amount (₹)
+            <input type="number" id="tr-amount" step="0.01" min="0.01" placeholder="e.g. 1500" required />
+          </label>
+          <button type="submit" class="btn btn-primary">Send Money</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab 5: Passbook -->
+    <section id="tab-passbook" class="tab-panel">
+      <div class="card">
+        <h2>Account Passbook</h2>
+        <form id="passbook-form" class="inline-form">
+          <input type="number" id="pb-acc" placeholder="Account No (e.g. 1001)" required min="1" />
+          <button type="submit" class="btn btn-primary">View Passbook</button>
+        </form>
+
+        <div id="passbook-summary" class="lookup-result hidden"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Txn ID</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Date &amp; Time</th>
+              </tr>
+            </thead>
+            <tbody id="passbook-tbody">
+              <tr><td colspan="4" class="empty">Enter an account number above to view history.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
