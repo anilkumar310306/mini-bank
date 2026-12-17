@@ -1,3 +1,5 @@
+const API_BASE = "https://your-actual-tunnel-url.trycloudflare.com";
+
 const alertBox = document.getElementById("alert-box");
 const statusBadge = document.getElementById("status-badge");
 
@@ -44,7 +46,7 @@ function emptyRow(tbody, colspan, message) {
 }
 
 async function apiGet(url) {
-  const res = await fetch(url);
+  const res = await fetch(API_BASE + url);
   const data = await res.json();
   if (!res.ok || !data.ok) {
     throw new Error(data.message || "Request failed.");
@@ -53,7 +55,7 @@ async function apiGet(url) {
 }
 
 async function apiPost(url, fields) {
-  const res = await fetch(url, {
+  const res = await fetch(API_BASE + url, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
     body: new URLSearchParams(fields).toString()
